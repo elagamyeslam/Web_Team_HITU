@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Assistant - Digital Egypt Cubs</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="./Images/favicon.png">
+  <link rel="stylesheet" href="CSS/dist/example.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="CSS/all.min.css">
+  <style>
+    /* ستايل صفحة AI Assistant */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+    
+    .page {
+      display: flex;
+      min-height: 100vh;
+    }
+    
+    /* Sidebar */
+    aside {
+      width: 280px;
+      background: linear-gradient(180deg, #2c3e50 0%, #1a2530 100%);
+      color: white;
+      padding: 30px 20px;
+      box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+      position: fixed;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    aside h1 {
+      font-size: 28px;
+      margin-bottom: 40px;
+      text-align: center;
+      color: #667eea;
+      font-weight: 700;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #667eea;
+    }
+    
+    aside ul {
+      list-style: none;
+    }
+    
+    aside li {
+      margin-bottom: 15px;
+      transition: transform 0.3s;
+    }
+    
+    aside li:hover {
+      transform: translateX(5px);
+    }
+    
+    aside li.active {
+      background: rgba(102, 126, 234, 0.1);
+      border-radius: 8px;
+    }
+    
+    aside li a {
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      color: #333;
+      text-decoration: none;
+      border-radius: 8px;
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+    
+    aside li a:hover {
+      background: rgba(102, 126, 234, 0.1);
+      color: #667eea;
+    }
+    
+    aside li.active a {
+      background: #667eea;
+      color: white;
+    }
+    
+    aside li i {
+      width: 30px;
+      font-size: 20px;
+      margin-right: 15px;
+      text-align: center;
+    }
+    
+    /* Main Content */
+    main {
+      flex: 1;
+      margin-left: 280px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* AI Assistant Header */
+    .ai-header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding: 20px;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .ai-header h2 {
+      font-size: 32px;
+      color: #333;
+      margin-bottom: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+    }
+    
+    .ai-header h2 i {
+      color: #667eea;
+      font-size: 36px;
+    }
+    
+    .ai-header p {
+      color: #666;
+      font-size: 18px;
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+    
+    /* Chat Container */
+    .chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+      overflow: hidden;
+    }
+    
+    /* Chat Header */
+    .chat-header {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      padding: 25px 30px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    .chat-avatar {
+      width: 60px;
+      height: 60px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: #667eea;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .chat-info h3 {
+      font-size: 24px;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    
+    .chat-info p {
+      opacity: 0.9;
+      font-size: 14px;
+    }
+    
+    /* Chat Messages */
+    .chat-messages {
+      flex: 1;
+      padding: 30px;
+      overflow-y: auto;
+      background: #f8f9fa;
+      max-height: 500px;
+    }
+    
+    .message {
+      margin-bottom: 25px;
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .message.ai {
+      justify-content: flex-start;
+    }
+    
+    .message.user {
+      justify-content: flex-end;
+    }
+    
+    .message-content {
+      max-width: 70%;
+      padding: 18px 22px;
+      border-radius: 18px;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    
+    .message.ai .message-content {
+      background: white;
+      border-top-left-radius: 5px;
+      color: #333;
+      border: 1px solid #e0e6ed;
+    }
+    
+    .message.user .message-content {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border-top-right-radius: 5px;
+    }
+    
+    .message-text {
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    
+    .message-time {
+      font-size: 12px;
+      opacity: 0.7;
+      margin-top: 8px;
+      text-align: right;
+    }
+    
+    /* Examples Section */
+    .examples-section {
+      padding: 25px 30px;
+      background: #f0f2f5;
+      border-top: 1px solid #e0e6ed;
+    }
+    
+    .examples-section h4 {
+      font-size: 18px;
+      color: #333;
+      margin-bottom: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 15px;
+    }
+    
+    .example-card {
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: 2px solid transparent;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+    
+    .example-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+      border-color: #667eea;
+    }
+    
+    .example-card p {
+      color: #333;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    
+    /* Input Area */
+    .input-area {
+      padding: 25px 30px;
+      background: white;
+      border-top: 1px solid #e0e6ed;
+    }
+    
+    .input-container {
+      display: flex;
+      gap: 15px;
+      align-items: flex-end;
+    }
+    
+    .input-wrapper {
+      flex: 1;
+    }
+    
+    .input-wrapper textarea {
+      width: 100%;
+      padding: 18px 20px;
+      border: 2px solid #e0e6ed;
+      border-radius: 12px;
+      font-size: 16px;
+      font-family: 'Roboto', sans-serif;
+      resize: none;
+      height: 60px;
+      transition: all 0.3s;
+      background: #f8f9fa;
+    }
+    
+    .input-wrapper textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      height: 80px;
+    }
+    
+    .send-btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      font-size: 22px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .send-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .send-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    /* Loading Animation */
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 15px;
+    }
+    
+    .typing-dot {
+      width: 8px;
+      height: 8px;
+      background: #667eea;
+      border-radius: 50%;
+      animation: typingAnimation 1.4s infinite;
+    }
+    
+    .typing-dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+    
+    .typing-dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+    
+    @keyframes typingAnimation {
+      0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.6;
+      }
+      30% {
+        transform: translateY(-10px);
+        opacity: 1;
+      }
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+      aside {
+        width: 250px;
+      }
+      
+      main {
+        margin-left: 250px;
+        padding: 20px;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .page {
+        flex-direction: column;
+      }
+      
+      aside {
+        position: relative;
+        width: 100%;
+        height: auto;
+      }
+      
+      main {
+        margin-left: 0;
+        padding: 15px;
+      }
+      
+      .examples-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .message-content {
+        max-width: 85%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <!-- Sidebar Navigation -->
+    <aside>
+      <h1>School Name</h1>
+      
+      <ul>
+        <li><a href="index.html"><i class="fa-solid fa-house"></i><span>Home</span></a></li>
+        <li><a href="example.html"><i class="fa-solid fa-newspaper"></i><span>News</span></a></li>
+        <li><a href="exercises.html"><i class="fa-solid fa-question"></i><span>Exercises</span></a></li>
+        <li><a href="quiz.html"><i class="fa-solid fa-microscope"></i><span>Quiz</span></a></li>
+        <li class="active"><a href="ai.html"><i class="fa-solid fa-robot"></i><span>Ask AI</span></a></li>
+        <li><a href="contact.html"><i class="fa-solid fa-message"></i><span>Contact Us</span></a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main>
+      <div class="ai-header">
+        <h2><i class="fa-solid fa-robot"></i> AI Learning Assistant</h2>
+        <p>Your intelligent companion for educational support and guidance</p>
+      </div>
+
+      <div class="chat-container">
+        <!-- Chat Header -->
+        <div class="chat-header">
+          <div class="chat-avatar">
+            <i class="fa-solid fa-brain"></i>
+          </div>
+          <div class="chat-info">
+            <h3>DeepSeek AI Assistant</h3>
+            <p>Powered by DeepSeek API • Always ready to help</p>
+          </div>
+        </div>
+
+        <!-- Chat Messages -->
+        <div class="chat-messages" id="chatMessages">
+          <!-- Initial Message -->
+          <div class="message ai">
+            <div class="message-content">
+              <div class="message-text">
+                👋 <strong>Hello Friend!</strong><br><br>
+                I'm your AI Learning Assistant. How can I help you today?<br>
+                You can ask me about:
+                • School subjects and lessons
+                • Homework and exercises
+                • Exam preparation
+                • Study techniques
+                • Educational resources
+                • Or anything else you'd like to know!
+              </div>
+              <div class="message-time" id="currentTime"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Examples Section -->
+        <div class="examples-section">
+          <h4><i class="fa-solid fa-lightbulb"></i> Try asking me:</h4>
+          <div class="examples-grid">
+            <div class="example-card" onclick="useExample(this)">
+              <p>What is the news today in our school?</p>
+            </div>
+            <div class="example-card" onclick="useExample(this)">
+              <p>When are the exams for this term?</p>
+            </div>
+            <div class="example-card" onclick="useExample(this)">
+              <p>Explain the Pythagorean theorem</p>
+            </div>
+            <div class="example-card" onclick="useExample(this)">
+              <p>Help me with my math homework</p>
+            </div>
+            <div class="example-card" onclick="useExample(this)">
+              <p>What topics will be on the science exam?</p>
+            </div>
+            <div class="example-card" onclick="useExample(this)">
+              <p>How can I improve my study habits?</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-area">
+          <div class="input-container">
+            <div class="input-wrapper">
+              <textarea 
+                id="messageInput" 
+                placeholder="Type your question here... (Press Shift+Enter for new line)"
+                rows="3"
+                onkeydown="handleKeyPress(event)"
+              ></textarea>
+            </div>
+            <button id="sendButton" class="send-btn" onclick="sendMessage()">
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="JS/all.min.js"></script>
+  <script>
+    // Load student data from localStorage (للإشارة فقط إذا احتجتها لاحقًا)
+    document.addEventListener('DOMContentLoaded', function() {
+      // Set current time
+      updateCurrentTime();
+      setInterval(updateCurrentTime, 60000);
+      
+      // Load chat history
+      loadChatHistory();
+    });
+
+    function updateCurrentTime() {
+      const now = new Date();
+      const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      document.querySelectorAll('.message-time').forEach(el => {
+        if (el.id === 'currentTime') {
+          el.textContent = timeString;
+        }
+      });
+    }
+
+    function useExample(exampleCard) {
+      const question = exampleCard.querySelector('p').textContent;
+      document.getElementById('messageInput').value = question;
+      document.getElementById('messageInput').focus();
+    }
+
+    function handleKeyPress(event) {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendMessage();
+      }
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('messageInput');
+      const message = input.value.trim();
+      const button = document.getElementById('sendButton');
+      
+      if (!message) return;
+      
+      // Clear input and disable button
+      input.value = '';
+      button.disabled = true;
+      
+      // Add user message to chat
+      addMessage(message, 'user');
+      
+      // Show typing indicator
+      showTypingIndicator();
+      
+      try {
+        // Get AI response
+        const response = await getAIResponse(message);
+        
+        // Remove typing indicator
+        removeTypingIndicator();
+        
+        // Add AI response to chat
+        addMessage(response, 'ai');
+        
+        // Scroll to bottom
+        scrollToBottom();
+      } catch (error) {
+        console.error('Error:', error);
+        removeTypingIndicator();
+        addMessage('Sorry, I encountered an error. Please try again later.', 'ai');
+      } finally {
+        // Re-enable button
+        button.disabled = false;
+        input.focus();
+      }
+    }
+
+    async function getAIResponse(userMessage) {
+      // **هنا هتحتاج تحط API Key الخاص بك**
+      // يمكنك استخدام DeepSeek API أو أي خدمة AI أخرى
+      
+      // الطريقة 1: DeepSeek API (تتطلب API Key)
+      /*
+      const apiKey = 'YOUR_DEEPSEEK_API_KEY_HERE';
+      const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: 'deepseek-chat',
+          messages: [
+            {
+              role: 'system',
+              content: 'You are an educational AI assistant for Egyptian students. Help them with school subjects, homework, exams, and study techniques. Respond in English unless asked to use Arabic.'
+            },
+            {
+              role: 'user',
+              content: userMessage
+            }
+          ],
+          max_tokens: 500,
+          temperature: 0.7
+        })
+      });
+      
+      const data = await response.json();
+      return data.choices[0].message.content;
+      */
+      
+      // الطريقة 2: Mock responses للاختبار (بدون API)
+      return getMockResponse(userMessage);
+    }
+
+    function getMockResponse(userMessage) {
+      // ردود افتراضية للاختبار
+      const responses = {
+        'news': 'Today, the school announced the Science Fair will be held next week. All students are encouraged to participate with their projects!',
+        'exam': 'The mid-term exams are scheduled from December 15th to December 20th. Please check the school notice board for the detailed timetable.',
+        'pythagorean': 'The Pythagorean theorem states that in a right triangle, the square of the hypotenuse is equal to the sum of the squares of the other two sides: a² + b² = c².',
+        'homework': 'For math homework, start by reviewing the examples from today\'s lesson. Practice similar problems and don\'t hesitate to ask if you get stuck!',
+        'science': 'The science exam will cover chapters 3-5 from your textbook, focusing on ecosystems, energy transfer, and human anatomy.',
+        'study': 'To improve study habits: 1) Create a schedule 2) Take regular breaks 3) Practice active recall 4) Teach what you learn to others 5) Get enough sleep.',
+        'default': 'That\'s an interesting question! As your AI learning assistant, I recommend reviewing your course materials and discussing with your teacher for the most accurate information. You can also ask me more specific questions about any subject.'
+      };
+
+      const lowerMessage = userMessage.toLowerCase();
+      
+      if (lowerMessage.includes('news')) return responses.news;
+      if (lowerMessage.includes('exam')) return responses.exam;
+      if (lowerMessage.includes('pythagorean') || lowerMessage.includes('theorem')) return responses.pythagorean;
+      if (lowerMessage.includes('homework')) return responses.homework;
+      if (lowerMessage.includes('science')) return responses.science;
+      if (lowerMessage.includes('study') || lowerMessage.includes('habit')) return responses.study;
+      
+      return responses.default;
+    }
+
+    function addMessage(text, sender) {
+      const chatMessages = document.getElementById('chatMessages');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${sender}`;
+      
+      const now = new Date();
+      const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      
+      messageDiv.innerHTML = `
+        <div class="message-content">
+          <div class="message-text">${formatMessage(text)}</div>
+          <div class="message-time">${timeString}</div>
+        </div>
+      `;
+      
+      chatMessages.appendChild(messageDiv);
+      scrollToBottom();
+      
+      // Save to localStorage
+      saveChatHistory(text, sender);
+    }
+
+    function formatMessage(text) {
+      // تحويل الأسطر الجديدة إلى <br>
+      return text.replace(/\n/g, '<br>')
+                 .replace(/\*(.*?)\*/g, '<strong>$1</strong>')
+                 .replace(/•/g, '•');
+    }
+
+    function showTypingIndicator() {
+      const chatMessages = document.getElementById('chatMessages');
+      const typingDiv = document.createElement('div');
+      typingDiv.className = 'message ai';
+      typingDiv.id = 'typingIndicator';
+      typingDiv.innerHTML = `
+        <div class="message-content">
+          <div class="typing-indicator">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+          </div>
+        </div>
+      `;
+      chatMessages.appendChild(typingDiv);
+      scrollToBottom();
+    }
+
+    function removeTypingIndicator() {
+      const typingIndicator = document.getElementById('typingIndicator');
+      if (typingIndicator) {
+        typingIndicator.remove();
+      }
+    }
+
+    function scrollToBottom() {
+      const chatMessages = document.getElementById('chatMessages');
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function saveChatHistory(message, sender) {
+      const chatHistory = JSON.parse(localStorage.getItem('aiChatHistory') || '[]');
+      chatHistory.push({
+        message: message,
+        sender: sender,
+        timestamp: new Date().toISOString()
+      });
+      
+      // حفظ آخر 50 رسالة فقط
+      if (chatHistory.length > 50) {
+        chatHistory.splice(0, chatHistory.length - 50);
+      }
+      
+      localStorage.setItem('aiChatHistory', JSON.stringify(chatHistory));
+    }
+
+    function loadChatHistory() {
+      const chatHistory = JSON.parse(localStorage.getItem('aiChatHistory') || '[]');
+      const chatMessages = document.getElementById('chatMessages');
+      
+      // مسح الرسالة الأولية
+      chatMessages.innerHTML = '';
+      
+      // إضافة الرسالة الترحيبية
+      const welcomeDiv = document.createElement('div');
+      welcomeDiv.className = 'message ai';
+      welcomeDiv.innerHTML = `
+        <div class="message-content">
+          <div class="message-text">
+            👋 <strong>Hello Friend!</strong><br><br>
+            I'm your AI Learning Assistant. How can I help you today?
+          </div>
+          <div class="message-time" id="currentTime"></div>
+        </div>
+      `;
+      chatMessages.appendChild(welcomeDiv);
+      
+      // تحميل التاريخ
+      chatHistory.forEach(chat => {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${chat.sender}`;
+        
+        const date = new Date(chat.timestamp);
+        const timeString = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        
+        messageDiv.innerHTML = `
+          <div class="message-content">
+            <div class="message-text">${formatMessage(chat.message)}</div>
+            <div class="message-time">${timeString}</div>
+          </div>
+        `;
+        
+        chatMessages.appendChild(messageDiv);
+      });
+      
+      scrollToBottom();
+      updateCurrentTime();
+    }
+  </script>
+</body>
+</html>
